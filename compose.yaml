@@ -47,7 +47,25 @@ services:
     profiles: [drill]
     healthcheck: {disable: true}
     command: ["python", "-m", "drill.run"]
+  audit:
+    <<: *python
+    profiles: [drill]
+    healthcheck: {disable: true}
+    environment:
+      DESK_URL: http://desk:8080
+      POOL_URL_REED: http://reed:8080
+      POOL_URL_MIST: http://mist:8080
+      BELL_HOST: bell
+    command: ["python", "-m", "audit.run",
+              "--history", "/volume/audit-history.json",
+              "--report", "/volume/audit-report.json"]
+    volumes: [audit-out:/volume]
+    depends_on:
+      desk: {condition: service_healthy}
+      reed: {condition: service_healthy}
+      mist: {condition: service_healthy}
 volumes:
   desk-data:
   reed-data:
   mist-data:
+  audit-out:

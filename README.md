@@ -35,3 +35,34 @@ docker compose run --rm --no-deps load python -m drill.run
 | 工作台视图 | `GET /api/state` | 各带线路、代次、按持久状态计数、最近请求和交接记录 |
 
 条带 `silt`、`shoal`、`shelf` 分别对应浅滩、沙洲、礁脊。线路 `reed`、`mist` 分别对应苇口、岚口。候选落盘前缀决定新领取可见范围。旧凭据允许在租期内按约交付，超过截止点后会重新领取。同一个已确认凭据按原结果重试可取得原回执。
+
+## 独立并发历史验收
+
+`audit` 包只走公开协议取证，判定不导入 `current`，也不采信生产
+`/api/reconcile` 的 `matched` 标志。它做四路写入、两路领取、两次方向相反的
+交接（至少 64 条请求），另带过期重领、未取得回执的重投、切换后在租期内确认的
+旧线结果与一次竞争交接，最后逐请求核对尝试/线路/结果并重算两侧固定前缀。
+
+```sh
+# 有 Compose 时
+docker compose run --rm --no-deps audit   # 报告与历史写入 audit-out 卷
+# 或自行指定输出
+docker compose run --rm --no-deps audit python -m audit.run \
+  --history /tmp/h.json --report /tmp/r.json
+```
+
+没有 Docker 时可直接起三个真实进程（各自的 SQLite、环回端口，通知服务不可达
+也不影响按日志追赶）：
+
+```sh
+python -m audit.local --root /tmp/bracket-audit --start
+python -m audit.run --desk http://127.0.0.1:18098 \
+  --pool-reed http://127.0.0.1:18099 --pool-mist http://127.0.0.1:18100 \
+  --history /tmp/h.json --report /tmp/r.json
+python -m audit.local --root /tmp/bracket-audit --stop
+```
+
+报告是对照组：原始记录应通过，把一次确认改记到已替换的旧尝试（总数与两侧摘要
+保持不变）应判失败，把旧线确认改记到新线路应判失败，去掉领取证据应判未决。
+同一份历史可用 `python -m audit.verify /tmp/h.json` 离线复验，裁决与摘要不变。
+细节见 `audit/README.md`。
