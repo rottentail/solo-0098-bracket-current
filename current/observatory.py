@@ -1,4 +1,4 @@
-from . import journal, lease_store, pool_client
+from . import dependencies, journal, lease_store, pool_client
 from .clock import milliseconds
 from .database import transaction
 from .errors import Fault
@@ -15,7 +15,19 @@ def job(position):
         now = milliseconds()
         current = lease_store.current(db, row)
         result['lease_live'] = row['state'] == 'leased' and current['deadline'] > now
-        result['claimable'] = row['state'] == 'ready' and row['ready_at'] <= now or row['state'] == 'leased' and not result['lease_live']
+        state_ready = row['state'] == 'ready' and row['ready_at'] <= now
+        lease_expired = row['state'] == 'leased' and not result['lease_live']
+        dependency_block = dependencies.block(db, position)
+        block_view = {key: value for key, value in dependency_block.items()
+                      if key != 'dependencies'}
+        result['depends_on'] = [item['id'] for item in dependency_block['dependencies']]
+        result['dependencies'] = dependency_block['dependencies']
+        result['dependency_block'] = block_view
+        result['blocking'] = block_view
+        result['blocked'] = dependency_block['blocked']
+        result['blocked_reason'] = dependency_block['reason']
+        result['block_reason'] = dependency_block['reason']
+        result['claimable'] = (state_ready or lease_expired) and not dependency_block['blocked']
         return result
 
 

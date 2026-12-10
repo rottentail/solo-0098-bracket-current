@@ -7,7 +7,19 @@ from .inputs import choice, integer
 
 ELIGIBLE = '''SELECT j.* FROM jobs j LEFT JOIN leases l ON l.job=j.seq AND l.attempt=j.attempt
 WHERE j.band=? AND j.seq<=? AND ((j.state='ready' AND j.ready_at<=?) OR
-                                 (j.state='leased' AND l.deadline<=?)) ORDER BY j.seq LIMIT 1'''
+                                 (j.state='leased' AND l.deadline<=?))
+  AND NOT EXISTS (
+      SELECT 1 FROM job_deps d
+      JOIN jobs p ON p.seq = d.prerequisite
+      LEFT JOIN leases pl ON pl.job = p.seq AND pl.attempt = p.attempt
+      LEFT JOIN decisions pd ON pd.token = pl.token
+      WHERE d.job = j.seq
+        AND (p.state <> 'done'
+             OR pd.outcome <> 'done'
+             OR pd.event IS NULL
+             OR pd.event > ?)
+  )
+ORDER BY j.seq LIMIT 1'''
 
 
 def claim(data):
@@ -22,7 +34,7 @@ def claim(data):
             if proof['status'] == 'offline':
                 raise Fault(503, 'issuer_offline', '当前发放线路不可达')
             now = milliseconds()
-            job = db.execute(ELIGIBLE, (band, proof['head'], now, now)).fetchone()
+            job = db.execute(ELIGIBLE, (band, proof['head'], now, now, proof['head'])).fetchone()
             return {'lease': lease_store.issue(db, job, route, now, duration) if job else None,
                     'route': route, 'visible_through': proof['head']}
     raise Fault(409, 'route_moving', '线路正在变化，请重新领取')

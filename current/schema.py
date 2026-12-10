@@ -16,6 +16,12 @@ CREATE TABLE IF NOT EXISTS jobs (
     UNIQUE(sender,key)
 );
 CREATE INDEX IF NOT EXISTS jobs_band ON jobs(band,state,seq);
+CREATE TABLE IF NOT EXISTS job_deps (
+    job INTEGER NOT NULL REFERENCES jobs(seq) DEFERRABLE INITIALLY DEFERRED,
+    prerequisite INTEGER NOT NULL REFERENCES jobs(seq) DEFERRABLE INITIALLY DEFERRED,
+    PRIMARY KEY(job, prerequisite)
+);
+CREATE INDEX IF NOT EXISTS job_deps_prerequisite ON job_deps(prerequisite);
 CREATE TABLE IF NOT EXISTS leases (
     token TEXT PRIMARY KEY, job INTEGER NOT NULL REFERENCES jobs(seq),
     pool TEXT NOT NULL, epoch INTEGER NOT NULL, attempt INTEGER NOT NULL,

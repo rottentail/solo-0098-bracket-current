@@ -21,14 +21,22 @@ docker compose run --rm --no-deps load python -m drill.run
 
 请在独立 Compose 运行区进行演练，保持各条带没有其他未完成的活动工作。演练针对 `shelf` 执行暂缓、过期和冲突，针对 `shoal` 正向及反向切换，针对 `silt` 执行四路发布和两路处理，保留发送时间、接收号、重投数量、结果及两个卷的前缀。演练使用新请求键，保留已完成数据，可在同一运行区再次执行。基线测试集延后。
 
+依赖（bracket）演练单独覆盖多前置联动：
+
+```sh
+docker compose run --rm --no-deps load python -m drill.run --workflow bracket
+```
+
+该演练用一个共享前置串联两个子请求（其中一个还引用独立前置），并另设“失败前置 + 成功前置”的阻塞分支：共享前置持有旧线租约，切流后才登记结果，新线同时处理无依赖请求；最后一个前置结果进入新线可核对前缀后，持续领取客户端须在 500 ms 内拿到依赖满足的子请求；失败前置导致的永久阻塞可经请求详情查明，同接收号同前置列表重投返回原回执，改变前置列表返回 `intake_conflict`。
+
 ## HTTP 交互
 
 | 操作 | 路径 | 输入或观察 |
 | --- | --- | --- |
-| 登记 | `POST /api/intake` | `{"sender":"ops","key":"sample-1","band":"silt","item":"index-north-1"}` |
+| 登记 | `POST /api/intake` | `{"sender":"ops","key":"sample-1","band":"silt","item":"index-north-1","depends_on":[12,15]}`；`depends_on` 可省略，引用同一发布者已收回执的接收号 |
 | 领取 | `POST /api/claim` | `{"band":"silt","lease_ms":4000}`，空闲时返回 `lease: null` |
 | 处置 | `POST /api/settle` | `{"token":"领取返回的凭据","outcome":"done","delay_ms":0}`，另支持 `failed` 和 `defer` |
-| 请求详情 | `GET /api/job/{id}` | 查看接收状态、处理历史、是否持有未过期租约 |
+| 请求详情 | `GET /api/job/{id}` | 查看接收状态、处理历史、是否持有未过期租约、前置状态与 `dependency_block` 阻塞原因 |
 | 固定前缀 | `POST /api/crossings` | `{"band":"silt","target":"mist"}` |
 | 确认切换 | `POST /api/crossings/{id}/activate` | 候选落后或不可达返回 `409 candidate_unverified`，稍后仍可确认同一申请 |
 | 对照两侧 | `GET /api/reconcile` | 固定日志前缀、累计接收与终止数量、两侧卷身份与摘要匹配 |

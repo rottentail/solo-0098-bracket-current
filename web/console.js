@@ -21,7 +21,15 @@ function run(action) {
 async function detail(id) {
   const result = await call(`/api/job/${id}`);
   const labels = result.attempts.map(a => `第 ${a.attempt} 次 · ${pools[a.pool]} ${a.epoch} 代 · ${phases[a.outcome] || '尚无结果'}`);
-  el('detail').replaceChildren(node('strong', `#${id} · ${phases[result.job.state]}`), ...labels.map(x => node('div',x)));
+  const children = [node('strong', `#${id} · ${phases[result.job.state]}`), ...labels.map(x => node('div', x))];
+  if (result.dependencies && result.dependencies.length) {
+    const summary = result.dependencies.map(d => `#${d.id} ${phases[d.state] || d.state}`).join('；');
+    children.push(node('div', `前置请求：${summary}`));
+    const block = result.dependency_block || {};
+    if (block.reason) children.push(node('div', block.reason,
+      block.code === 'dependency_failed' ? 'block-reason blocked' : 'block-reason waiting'));
+  }
+  el('detail').replaceChildren(...children);
 }
 async function refresh() {
   const {routes, counts, head, recent, transfers} = await call('/api/state');
@@ -71,8 +79,17 @@ form('cross', async data => {
   status(`已固定前缀 #${receipt.fence}，候选核对通过后可确认切换`);
 });
 form('submit', async data => {
+  const raw = String(data.depends_on || '').trim();
+  delete data.depends_on;
+  if (raw) {
+    const refs = raw.split(/[,，\s]+/).filter(Boolean).map(Number);
+    if (refs.some(n => !Number.isInteger(n) || n <= 0)) {
+      throw new Error('前置接收号必须是逗号分隔的正整数');
+    }
+    data.depends_on = refs;
+  }
   const receipt = await call('/api/intake', data);
-  status(`${receipt.replay ? '找到原回执' : '已登记'} #${receipt.id}`);
+  status(`${receipt.replay ? '找到原回执' : '已登记'} #${receipt.id}${receipt.replay ? '' : '（依赖在领取前校验）'}`);
   if (!receipt.replay) el('submit').elements.namedItem('key').value = '';
 });
 form('claim', async data => {

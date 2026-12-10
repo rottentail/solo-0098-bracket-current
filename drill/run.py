@@ -2,6 +2,7 @@ import argparse
 import json
 import uuid
 
+from .bracket import bracket
 from .concurrent import exercise
 from .normal import lifecycle, old_ticket
 
@@ -9,6 +10,7 @@ ACTIONS = {
     'lifecycle': lifecycle,
     'crossing': old_ticket,
     'concurrent': lambda run: exercise(run, 32, .023),
+    'bracket': bracket,
 }
 
 
