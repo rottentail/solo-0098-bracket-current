@@ -1,0 +1,9 @@
+{
+  "reed_version": "reed-2.0.0",
+  "mist_version": "mist-2.0.0",
+  "layout": {
+    "silt": "reed",
+    "shoal": "mist",
+    "shelf": "reed"
+  }
+}

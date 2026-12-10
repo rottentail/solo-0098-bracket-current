@@ -26,3 +26,21 @@ def claim(data):
             return {'lease': lease_store.issue(db, job, route, now, duration) if job else None,
                     'route': route, 'visible_through': proof['head']}
     raise Fault(409, 'route_moving', '线路正在变化，请重新领取')
+
+
+def check(data):
+    """Dry-run of claim: prove a band can issue right now without consuming work."""
+    band = choice(data.get('band'), '条带', BANDS)
+    route = routes.read(band)
+    proof = pool_client.witness(route['pool'])
+    now = milliseconds()
+    with transaction() as db:
+        if routes.lookup(db, band) != route:
+            raise Fault(409, 'route_moving', '线路正在变化，请重新核对')
+        job = db.execute(ELIGIBLE, (band, proof['head'], now, now)).fetchone() \
+            if proof['status'] == 'ready' else None
+    return {'band':band, 'route':route, 'issuer':proof,
+            'issuer_ready': proof['status'] == 'ready',
+            'claimable': job is not None,
+            'next': job['seq'] if job else None,
+            'visible_through': proof.get('head', 0)}

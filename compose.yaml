@@ -1,5 +1,5 @@
 x-python: &python
-  image: bracket-current:local
+  build: .
   init: true
   healthcheck:
     test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8080/health', timeout=1).read()"]
@@ -16,9 +16,12 @@ services:
       retries: 10
   desk:
     <<: *python
-    build: .
+    image: bracket-current:desk
+    build:
+      args: { VERSION: desk }
     environment:
       ROLE: desk
+      VERSION: desk
       DB_FILE: /volume/desk.sqlite
     volumes: [desk-data:/volume]
     ports: ["127.0.0.1:${CURRENT_PORT:-18898}:8080"]
@@ -26,24 +29,35 @@ services:
       bell: {condition: service_healthy}
   reed:
     <<: *python
+    # Each side carries its own tag, so building two versions in one project
+    # cannot collapse them into a single image.
+    image: "bracket-current:${REED_VERSION:-reed-a}"
+    build:
+      args: { VERSION: "${REED_VERSION:-reed-a}" }
     environment:
       ROLE: pool
       POOL: reed
+      VERSION: "${REED_VERSION:-reed-a}"
       DB_FILE: /volume/mirror.sqlite
     volumes: [reed-data:/volume]
     depends_on:
       desk: {condition: service_healthy}
   mist:
     <<: *python
+    image: "bracket-current:${MIST_VERSION:-mist-a}"
+    build:
+      args: { VERSION: "${MIST_VERSION:-mist-a}" }
     environment:
       ROLE: pool
       POOL: mist
+      VERSION: "${MIST_VERSION:-mist-a}"
       DB_FILE: /volume/mirror.sqlite
     volumes: [mist-data:/volume]
     depends_on:
       desk: {condition: service_healthy}
   load:
     <<: *python
+    image: bracket-current:desk
     profiles: [drill]
     healthcheck: {disable: true}
     command: ["python", "-m", "drill.run"]

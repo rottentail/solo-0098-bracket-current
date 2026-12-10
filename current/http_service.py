@@ -4,8 +4,8 @@ import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, urlsplit
 
-from . import static
-from .config import PORT
+from . import static, version
+from .config import POOL, PORT, ROLE
 from .errors import Fault
 
 MAX_BODY = 8192
@@ -39,7 +39,11 @@ def serve(action, desk):
             status = 200
             try:
                 if request.path == '/health' and self.command == 'GET':
+                    if not version.healthy():
+                        raise Fault(503, 'unhealthy', '镜像版本已标记为不可用')
                     result = {'status':'ok'}
+                elif request.path == '/version' and self.command == 'GET':
+                    result = version.stamp(ROLE, POOL)
                 else:
                     asset = static.load(request.path) if desk and self.command == 'GET' else None
                     if asset:

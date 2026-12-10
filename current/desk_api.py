@@ -7,8 +7,10 @@ from .inputs import query_integer
 PUBLIC = {
     ('GET', '/api/state'): lambda _: observatory.state(),
     ('GET', '/api/reconcile'): lambda _: observatory.reconcile(),
+    ('GET', '/api/reconcile/frozen'): lambda _: observatory.freeze(),
     ('POST', '/api/intake'): intake.submit,
     ('POST', '/api/claim'): issuing.claim,
+    ('POST', '/api/check'): issuing.check,
     ('POST', '/api/settle'): disposition.settle,
     ('POST', '/api/crossings'): transfers.request,
 }

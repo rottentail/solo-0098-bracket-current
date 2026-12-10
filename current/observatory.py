@@ -37,3 +37,29 @@ def reconcile():
         proof['matched'] = (proof['status'] == 'ready' and proof['digest'] == digest
                             and (proof['accepted'], proof['finished']) == (accepted, done))
     return {'fence':position, 'digest':digest, 'accepted':accepted, 'finished':done, 'pools':witnesses}
+
+
+def freeze():
+    """Reconcile against counts that are pinned to the journal position itself.
+
+    ``reconcile`` reads the live desk counts and then asks the pools, so a write
+    arriving in between makes the comparison fail even though both volumes are
+    in step. This variant derives the accepted and finished counts from the
+    frozen prefix, so continuous intake cannot invalidate the boundary that the
+    caller is trying to check.
+    """
+    with transaction() as db:
+        position, digest = journal.head(db)
+        accepted = db.execute('SELECT COUNT(*) FROM jobs WHERE seq<=?', (position,)).fetchone()[0]
+        # A finish is a journal event. Counting finished jobs by their *event*
+        # position matches what the pools count in their copied log, while a
+        # job that finishes after the fence is correctly excluded here.
+        done = db.execute('SELECT COUNT(*) FROM decisions WHERE event IS NOT NULL AND event<=?',
+                          (position,)).fetchone()[0]
+    witnesses = pool_client.both(position)
+    for proof in witnesses:
+        proof['matched'] = (proof['status'] == 'ready' and proof['digest'] == digest
+                            and (proof['accepted'], proof['finished']) == (accepted, done))
+    return {'fence':position, 'digest':digest, 'accepted':accepted, 'finished':done,
+            'pools':witnesses, 'frozen':True}
+
