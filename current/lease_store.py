@@ -12,5 +12,6 @@ def issue(db, job, route, now, duration):
     db.execute('UPDATE jobs SET state=\'leased\',attempt=? WHERE seq=?', (attempt, job['seq']))
     db.execute('INSERT INTO leases VALUES(?,?,?,?,?,?,?)',
                (token, job['seq'], route['pool'], route['epoch'], attempt, now, now + duration))
-    return {'id': job['seq'], 'item': job['item'], 'token': token, 'attempt': attempt,
-            'pool': route['pool'], 'epoch': route['epoch'], 'deadline': now + duration}
+    return {'id': job['seq'], 'item': job['item'], 'kind': job['kind'], 'token': token,
+            'attempt': attempt, 'pool': route['pool'], 'epoch': route['epoch'],
+            'deadline': now + duration}

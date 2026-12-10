@@ -1,4 +1,4 @@
-import {bands, pools, phases, el, node, table, button} from './widgets.js';
+import {bands, pools, phases, kinds, el, node, table, button} from './widgets.js';
 
 async function call(path, data) {
   const response = await fetch(path, data === undefined ? {} : {
@@ -21,7 +21,9 @@ function run(action) {
 async function detail(id) {
   const result = await call(`/api/job/${id}`);
   const labels = result.attempts.map(a => `第 ${a.attempt} 次 · ${pools[a.pool]} ${a.epoch} 代 · ${phases[a.outcome] || '尚无结果'}`);
-  el('detail').replaceChildren(node('strong', `#${id} · ${phases[result.job.state]}`), ...labels.map(x => node('div',x)));
+  el('detail').replaceChildren(node('strong',
+    `#${id} · ${kinds[result.job.kind] || kinds.ordinary} · ${phases[result.job.state]}`),
+    ...labels.map(x => node('div',x)));
 }
 async function refresh() {
   const {routes, counts, head, recent, transfers} = await call('/api/state');
@@ -30,10 +32,16 @@ async function refresh() {
     const card = node('div', undefined, 'route');
     card.dataset.pool = route.pool;
     const countsForBand = Object.entries(phases).slice(0,4).map(([phase,label]) => {
-      const count = counts.find(item => item.band === route.band && item.state === phase);
-      return `${label} ${count?.total || 0}`;
+      const count = counts.filter(item => item.band === route.band && item.state === phase)
+        .reduce((sum, item) => sum + item.total, 0);
+      return `${label} ${count || 0}`;
     });
-    card.append(node('h2', bands[route.band]), node('strong', pools[route.pool]), node('span', `第 ${route.epoch} 代`, 'pill'), node('p', countsForBand.join(' / '), 'numbers'));
+    const repairQueued = counts.filter(item => item.band === route.band && item.kind === 'repair'
+      && (item.state === 'ready' || item.state === 'leased')).reduce((sum, item) => sum + item.total, 0);
+    card.append(node('h2', bands[route.band]), node('strong', pools[route.pool]),
+      node('span', `第 ${route.epoch} 代`, 'pill'),
+      node('span', `${kinds.repair} ${repairQueued}`, 'pill'),
+      node('p', countsForBand.join(' / '), 'numbers'));
     return card;
   }));
   el('crossings').replaceChildren(table(['条带','方向','前缀','状态'], transfers.map(t => [bands[t.band], `${pools[t.origin]} → ${pools[t.target]}`, t.fence,
@@ -43,7 +51,8 @@ async function refresh() {
       await audit();
       status('新租约发放线路已切换');
     }))])));
-  el('recent').replaceChildren(table(['接收号','条带','索引片段','状态'], recent.map(j => [button(`#${j.seq}`,run(() => detail(j.seq))), bands[j.band], j.item, phases[j.state]])));
+  el('recent').replaceChildren(table(['接收号','条带','类别','索引片段','状态'], recent.map(j =>
+    [button(`#${j.seq}`,run(() => detail(j.seq))), bands[j.band], kinds[j.kind] || kinds.ordinary, j.item, phases[j.state]])));
 }
 async function audit() {
   const {fence, accepted, finished, pools:proofs} = await call('/api/reconcile');

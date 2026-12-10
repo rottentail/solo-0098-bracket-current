@@ -22,10 +22,14 @@ def job(position):
 def state():
     with transaction() as db:
         routes = [dict(row) for row in db.execute('SELECT * FROM routes ORDER BY band')]
-        counts = [dict(row) for row in db.execute('SELECT band,state,COUNT(*) AS total FROM jobs GROUP BY band,state')]
-        recent = [dict(row) for row in db.execute('SELECT seq,sender,band,item,state,attempt FROM jobs ORDER BY seq DESC LIMIT 12')]
+        counts = [dict(row) for row in db.execute(
+            'SELECT band,state,kind,COUNT(*) AS total FROM jobs GROUP BY band,state,kind')]
+        recent = [dict(row) for row in db.execute(
+            'SELECT seq,sender,band,item,state,attempt,kind FROM jobs ORDER BY seq DESC LIMIT 12')]
+        fairness = [dict(row) for row in db.execute('SELECT * FROM fairness ORDER BY band')]
         transfers = [dict(row) for row in db.execute('SELECT * FROM transfers ORDER BY opened DESC,rowid DESC LIMIT 12')]
-        return {'routes':routes, 'counts':counts, 'recent':recent, 'transfers':transfers, 'head':journal.head(db)[0]}
+        return {'routes':routes, 'counts':counts, 'recent':recent, 'transfers':transfers,
+                'fairness':fairness, 'head':journal.head(db)[0]}
 
 
 def reconcile():
