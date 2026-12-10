@@ -11,7 +11,7 @@ from .errors import Fault
 MAX_BODY = 8192
 
 
-def serve(action, desk):
+def build_handler(action, desk):
     class Handler(BaseHTTPRequestHandler):
         def send(self, status, media, body):
             self.send_response(status)
@@ -39,7 +39,7 @@ def serve(action, desk):
             status = 200
             try:
                 if request.path == '/health' and self.command == 'GET':
-                    result = {'status':'ok'}
+                    result = {'status': 'ok'}
                 else:
                     asset = static.load(request.path) if desk and self.command == 'GET' else None
                     if asset:
@@ -51,11 +51,12 @@ def serve(action, desk):
                 status, result = fault.status, fault.wire()
             except sqlite3.OperationalError as error:
                 logging.exception('持久服务错误')
-                status, result = 503, {'code':'storage_busy', 'message':'持久服务暂不可用'}
+                status, result = 503, {'code': 'storage_busy', 'message': '持久服务暂不可用'}
             except (BrokenPipeError, ConnectionResetError, TimeoutError):
                 return
             try:
-                self.send(status, 'application/json; charset=utf-8', json.dumps(result, ensure_ascii=False).encode())
+                self.send(status, 'application/json; charset=utf-8',
+                          json.dumps(result, ensure_ascii=False).encode())
             except (BrokenPipeError, ConnectionResetError, TimeoutError):
                 pass
 
@@ -68,8 +69,18 @@ def serve(action, desk):
         def log_message(self, *_args):
             pass
 
+    return Handler
+
+
+def build_server(action, desk, port=PORT):
+    handler = build_handler(action, desk)
+
     class Server(ThreadingHTTPServer):
         request_queue_size = 128
 
-    with Server(('', PORT), Handler) as server:
+    return Server(('', port), handler)
+
+
+def serve(action, desk):
+    with build_server(action, desk, PORT) as server:
         server.serve_forever()

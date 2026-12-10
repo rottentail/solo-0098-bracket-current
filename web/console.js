@@ -20,8 +20,14 @@ function run(action) {
 }
 async function detail(id) {
   const result = await call(`/api/job/${id}`);
-  const labels = result.attempts.map(a => `第 ${a.attempt} 次 · ${pools[a.pool]} ${a.epoch} 代 · ${phases[a.outcome] || '尚无结果'}`);
-  el('detail').replaceChildren(node('strong', `#${id} · ${phases[result.job.state]}`), ...labels.map(x => node('div',x)));
+  const clock = ms => new Date(ms).toLocaleTimeString('zh-CN', {hour12:false});
+  const labels = result.attempts.map(a => `第 ${a.attempt} 次 · ${pools[a.pool]} ${a.epoch} 代 · 初次 ${a.initial_ms ?? '—'}ms · 截止 ${clock(a.deadline)} · ${phases[a.outcome] || '尚无结果'}`);
+  const renewLabels = (result.renewals || []).map(r => `续期第 ${r.seq} 次 · +${r.extend_ms}ms · 新截止 ${clock(r.after_deadline)} · 操作 ${r.op_id}`);
+  el('detail').replaceChildren(
+    node('strong', `#${id} · ${phases[result.job.state]} · ${result.lease_live ? '凭据有效' : '无有效凭据'}`),
+    ...labels.map(x => node('div',x)),
+    ...renewLabels.map(x => node('div', x))
+  );
 }
 async function refresh() {
   const {routes, counts, head, recent, transfers} = await call('/api/state');
@@ -60,7 +66,8 @@ function form(id, action) {
   el(id).addEventListener('submit', event => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.target));
-    for (const field of ['delay_ms','lease_ms']) if (field in data) data[field] = Number(data[field]);
+    for (const field of ['delay_ms', 'lease_ms', 'extend_ms']) if (field in data) data[field] = Number(data[field]);
+    for (const field of ['renew_key', 'token']) if (data[field] === '') delete data[field];
     run(async () => { await action(data); await refresh(); })();
   });
 }
@@ -79,8 +86,22 @@ form('claim', async data => {
   const {lease} = await call('/api/claim', data);
   if (!lease) { status('当前没有可领取的请求'); return; }
   el('settle').elements.namedItem('token').value = lease.token;
-  el('last-lease').textContent = `#${lease.id} · ${lease.item} · ${pools[lease.pool]}第 ${lease.epoch} 代`;
+  const renewForm = el('renew');
+  renewForm.elements.namedItem('token').value = lease.token;
+  if (!renewForm.elements.namedItem('renew_key').value) {
+    renewForm.elements.namedItem('renew_key').value = `renew-${lease.id}-a${lease.attempt}-${Date.now().toString(36)}`;
+  }
+  el('last-lease').textContent = `#${lease.id} · ${lease.item} · ${pools[lease.pool]}第 ${lease.epoch} 代 · 截止 ${new Date(lease.deadline).toLocaleTimeString('zh-CN', {hour12:false})}`;
   status(`已从${pools[lease.pool]}领取 #${lease.id}`);
+});
+form('renew', async data => {
+  const receipt = await call('/api/renew', data);
+  el('last-renew').textContent = `#${receipt.id} · 第 ${receipt.sequence} 次续期 · 新截止 ${new Date(receipt.deadline).toLocaleTimeString('zh-CN', {hour12:false})} · 累计 +${receipt.renewed_ms}/${receipt.cap_extend_ms}ms${receipt.replay ? ' · 重放原结果' : ''}`;
+  status(`${receipt.replay ? '重投命中同一续期操作' : '续期已登记'} #${receipt.id} · 新截止 ${receipt.deadline}`);
+  if (!receipt.replay) {
+    // 下一次续期是新操作：轮换操作键；失败重投时键保持不变以命中幂等回执。
+    el('renew').elements.namedItem('renew_key').value = `renew-${receipt.id}-a${receipt.attempt}-${Date.now().toString(36)}`;
+  }
 });
 form('settle', async data => {
   const receipt = await call('/api/settle', data);

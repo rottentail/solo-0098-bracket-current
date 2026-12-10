@@ -9,9 +9,15 @@ def job(position):
         row = db.execute('SELECT * FROM jobs WHERE seq=?', (position,)).fetchone()
         if row is None:
             raise Fault(404, 'unknown_job', '找不到维护请求')
-        leases = db.execute('SELECT attempt,pool,epoch,issued,deadline,outcome,event,committed FROM leases '
-                            'LEFT JOIN decisions USING(token) WHERE job=? ORDER BY attempt', (position,))
-        result = {'job': dict(row), 'attempts': [dict(lease) for lease in leases]}
+        leases = db.execute('SELECT attempt,pool,epoch,issued,deadline,initial_ms,outcome,event,committed '
+                            'FROM leases LEFT JOIN decisions USING(token) WHERE job=? ORDER BY attempt',
+                            (position,))
+        renewals = db.execute('SELECT r.op_id,r.seq,r.token,r.extend_ms,r.before_deadline,'
+                               'r.after_deadline,r.committed,l.attempt '
+                               'FROM renewals r JOIN leases l ON l.token=r.token '
+                               'WHERE l.job=? ORDER BY r.committed,r.seq', (position,))
+        result = {'job': dict(row), 'attempts': [dict(lease) for lease in leases],
+                  'renewals': [dict(item) for item in renewals]}
         now = milliseconds()
         current = lease_store.current(db, row)
         result['lease_live'] = row['state'] == 'leased' and current['deadline'] > now
