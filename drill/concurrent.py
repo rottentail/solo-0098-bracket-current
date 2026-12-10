@@ -62,7 +62,15 @@ def exercise(run, count, interval):
     before = sum(row[2] <= transfer['opened'] for row in rows)
     during = sum(row[1] <= transfer['activated'] and row[2] >= transfer['opened'] for row in rows)
     after = sum(row[1] > transfer['activated'] for row in rows)
-    assert min(before, during, after) > 0 and {item['pool'] for item in outcomes} == {ticket['origin'], ticket['target']}
+    pool_set = {item['pool'] for item in outcomes}
+    if not (min(before, during, after) > 0 and pool_set == {ticket['origin'], ticket['target']}):
+        import sys
+        print(f'CONC_DIAG boundary={before},{during},{after} pools={pool_set} '
+              f'ticket={ticket["origin"]}->{ticket["target"]} opened={transfer["opened"]} '
+              f'activated={transfer["activated"]} window={transfer["activated"]-transfer["opened"]} '
+              f'across={ {p: sum(o["pool"]==p for o in outcomes) for p in pool_set} }',
+              file=sys.stderr, flush=True)
+    assert min(before, during, after) > 0 and pool_set == {ticket['origin'], ticket['target']}
     p95 = percentile([row[3] for row in rows], .95)
     assert p95 <= 200 and isolated['epoch'] == ticket['epoch']
     return {'run':run,'first_writes':len(rows),'first_errors':0,'replays':len(rows),

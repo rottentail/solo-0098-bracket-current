@@ -1,6 +1,6 @@
 export const bands = {silt:'浅滩', shoal:'沙洲', shelf:'礁脊'};
 export const pools = {reed:'苇口', mist:'岚口'};
-export const phases = {ready:'待领取', leased:'已发放', done:'已完成', failed:'已终止', defer:'暂缓'};
+export const phases = {ready:'待领取', leased:'已发放', done:'已完成', failed:'已终止', defer:'暂缓', withdrawn:'已撤回'};
 export const el = id => document.getElementById(id);
 export function node(tag, text, style) {
   const result = document.createElement(tag);

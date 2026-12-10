@@ -100,6 +100,12 @@
       "command": "docker compose up -d --wait && docker compose run --rm --no-deps load python -m drill.run --workflow concurrent",
       "expected": "首发、重投、完成、尾延迟及双边一致",
       "evidence": "独立负载容器的 concurrent 公开响应与持久前缀"
+    },
+    {
+      "workflow_id": "withdraw-race",
+      "command": "docker compose up -d --wait && docker compose run --rm --no-deps load python -m drill.run --workflow withdraw",
+      "expected": "64 条候选与四路首发在同一次撤回中竞争裁决，500ms 内取得完整逐项回执，含切流与回执重发，两卷追平后逐项核对一致",
+      "evidence": "独立负载容器的 withdraw 公开回执、逐条裁决、镜像卷逐项匹配与持久日志前缀"
     }
   ]
 }

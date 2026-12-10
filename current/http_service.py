@@ -52,6 +52,9 @@ def serve(action, desk):
             except sqlite3.OperationalError as error:
                 logging.exception('持久服务错误')
                 status, result = 503, {'code':'storage_busy', 'message':'持久服务暂不可用'}
+            except sqlite3.Error:
+                logging.exception('持久服务错误')
+                status, result = 500, {'code':'storage_error', 'message':'持久服务处理失败'}
             except (BrokenPipeError, ConnectionResetError, TimeoutError):
                 return
             try:

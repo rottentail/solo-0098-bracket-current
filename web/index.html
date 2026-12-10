@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>汐签 · 发放线路</title><link rel="stylesheet" href="/console.css"><script type="module" src="/console.js"></script></head>
 <body>
-<header class="top"><a href="/" class="wordmark">汐签 <span>发放工作台</span></a><nav aria-label="工作区"><a href="#routes">线路</a><a href="#work">维护请求</a><a href="#audit">双边核对</a></nav><button id="refresh" type="button" class="quiet">刷新</button></header>
+<header class="top"><a href="/" class="wordmark">汐签 <span>发放工作台</span></a><nav aria-label="工作区"><a href="#routes">线路</a><a href="#work">维护请求</a><a href="#withdraw">区间撤回</a><a href="#audit">双边核对</a></nav><button id="refresh" type="button" class="quiet">刷新</button></header>
 <main>
 <header class="intro"><div><h1 id="routes">在线发放线路</h1><p>切换后的新租约从候选线路发出。已发出的租约按原时限完成。</p></div><div class="head"><span>接收日志边界</span><b id="head">—</b></div></header>
 <div id="route-list" class="routes" aria-live="polite"></div>
@@ -14,5 +14,19 @@
 <form id="claim"><label>条带<select name="band"><option value="silt">浅滩</option><option value="shoal">沙洲</option><option value="shelf">礁脊</option></select></label><label>租期（毫秒）<input name="lease_ms" type="number" min="100" max="15000" value="15000" required></label><button>领取一件</button><p id="last-lease"></p></form>
 <form id="settle"><label>领取凭据<input name="token" required></label><label>处置结果<select name="outcome"><option value="done">完成</option><option value="failed">终止</option><option value="defer">暂缓</option></select></label><label>暂缓（毫秒）<input name="delay_ms" type="number" min="0" max="30000" value="0" required></label><button>登记结果</button></form></div>
 <div class="scroll" id="recent"></div><div id="detail" class="detail" aria-live="polite"></div></section>
+<section class="panel" id="withdraw"><h2>按闭合接收号区间撤回</h2><p>仅撤下该发布者在本条带、区间内<b>从未被领取承接</b>的请求；与领取的竞争在同一事务内裁决，整批共用一张可重发回执。</p>
+<form id="withdraw-form">
+<label>发布者<input name="sender" value="desk" required pattern="[A-Za-z0-9_.-]{1,80}" title="1 至 80 位字母、数字或连接符"></label>
+<label>条带<select name="band"><option value="silt">浅滩</option><option value="shoal">沙洲</option><option value="shelf">礁脊</option></select></label>
+<label>区间起点接收号<input name="from" type="number" min="1" step="1" required placeholder="例如 101"></label>
+<label>区间终点接收号（闭合）<input name="to" type="number" min="1" step="1" required placeholder="例如 164"></label>
+<label>回执键（重投用，可留空）<input name="key" maxlength="80" placeholder="例如 wd-batch-7"></label>
+<label>撤回说明<input name="reason" maxlength="200" placeholder="例如：前一批用错字典"></label>
+<button>撤回并取完整回执</button>
+</form>
+<div id="withdraw-receipt" class="detail" aria-live="polite"></div>
+<div class="panel-heading" style="margin-top:14px"><h2 style="font-size:15px">最近撤回回执</h2></div>
+<div class="scroll" id="withdraw-recent"></div>
+</section>
 </main>
 </body></html>
