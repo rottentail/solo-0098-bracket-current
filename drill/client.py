@@ -8,9 +8,9 @@ def call(path, data=None, status=200):
     start = time.monotonic_ns()
     received, payload = exchange(DESK_URL, '/api/' + path, data, timeout=3)
     elapsed = (time.monotonic_ns() - start) / 1_000_000
-    if received != status:
+    if status is not None and received != status:
         raise RuntimeError(f'{path}: HTTP {received}, 需要 {status}，{payload}')
-    return payload, elapsed
+    return (payload, elapsed) if status is not None else (received, payload)
 
 
 def until(observe, seconds=8):

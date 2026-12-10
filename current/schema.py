@@ -33,6 +33,18 @@ CREATE TABLE IF NOT EXISTS transfers (
     activated INTEGER, volume TEXT
 );
 CREATE INDEX IF NOT EXISTS transfers_opened ON transfers(opened DESC);
+CREATE TABLE IF NOT EXISTS transfer_groups (
+    id TEXT PRIMARY KEY, target TEXT NOT NULL,
+    fence INTEGER NOT NULL, digest TEXT NOT NULL, opened INTEGER NOT NULL,
+    activated INTEGER, volume TEXT
+);
+CREATE TABLE IF NOT EXISTS group_bands (
+    group_id TEXT NOT NULL REFERENCES transfer_groups(id),
+    band TEXT NOT NULL REFERENCES routes(band),
+    origin TEXT NOT NULL, epoch INTEGER NOT NULL, landed INTEGER, landed_at INTEGER,
+    PRIMARY KEY(group_id, band)
+);
+CREATE INDEX IF NOT EXISTS groups_opened ON transfer_groups(opened DESC);
 '''
 
 

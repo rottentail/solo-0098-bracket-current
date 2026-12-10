@@ -1,4 +1,4 @@
-from . import journal, lease_store, pool_client
+from . import groups, journal, lease_store, pool_client
 from .clock import milliseconds
 from .database import transaction
 from .errors import Fault
@@ -25,7 +25,8 @@ def state():
         counts = [dict(row) for row in db.execute('SELECT band,state,COUNT(*) AS total FROM jobs GROUP BY band,state')]
         recent = [dict(row) for row in db.execute('SELECT seq,sender,band,item,state,attempt FROM jobs ORDER BY seq DESC LIMIT 12')]
         transfers = [dict(row) for row in db.execute('SELECT * FROM transfers ORDER BY opened DESC,rowid DESC LIMIT 12')]
-        return {'routes':routes, 'counts':counts, 'recent':recent, 'transfers':transfers, 'head':journal.head(db)[0]}
+        return {'routes':routes, 'counts':counts, 'recent':recent, 'transfers':transfers,
+                'groups':groups.recent(db), 'head':journal.head(db)[0]}
 
 
 def reconcile():

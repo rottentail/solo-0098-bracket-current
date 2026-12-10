@@ -173,6 +173,19 @@
         "mirror-prefix",
         "elapsed"
       ]
+    },
+    {
+      "id": "group",
+      "name": "成组交接",
+      "responsibility": "整组固定候选与前缀、整组核对及条带代次联检",
+      "paths": [
+        "current/groups.py"
+      ],
+      "consumers": [
+        "group-freeze",
+        "group-release",
+        "group-contention"
+      ]
     }
   ],
   "workflows": [
@@ -443,6 +456,65 @@
       "success": "首发、重投、完成、尾延迟及双边一致",
       "failure": "只验证顺序调用而漏掉切换期间首发",
       "verification": "docker compose up -d --wait && docker compose run --rm --no-deps load python -m drill.run --workflow concurrent"
+    },
+    {
+      "id": "group-freeze",
+      "name": "成组申请",
+      "entry": "POST /api/groups",
+      "module_ids": [
+        "protocol",
+        "group",
+        "store",
+        "journal",
+        "handoff"
+      ],
+      "steps": [
+        "值班员选定两条或三条条带并一次提交",
+        "整组固定同一候选线路、条带代次与日志前缀，重发取回同组回执"
+      ],
+      "success": "一份申请同时固定整组候选、代次和前缀",
+      "failure": "逐条确认之间处理进程领到新旧混合工作",
+      "verification": "docker compose up -d --wait && docker compose run --rm --no-deps load python -m drill.run --workflow group-normal"
+    },
+    {
+      "id": "group-release",
+      "name": "整组放行",
+      "entry": "POST /api/groups/{id}/activate",
+      "module_ids": [
+        "protocol",
+        "group",
+        "store",
+        "handoff",
+        "mirror",
+        "network"
+      ],
+      "steps": [
+        "候选卷按整组前缀给出同一摘要",
+        "逐条带联检代次仍有效后在同一事务内整组提升",
+        "工作台显示整组放行结果与卷"
+      ],
+      "success": "任一时刻路由快照对整组条带全旧或全新，放行后整组新代次",
+      "failure": "整组只有部分条带换线或路由快照出现混合",
+      "verification": "docker compose up -d --wait && docker compose run --rm --no-deps load python -m drill.run --workflow group-normal"
+    },
+    {
+      "id": "group-contention",
+      "name": "成组竞争",
+      "entry": "POST /api/groups/{id}/activate",
+      "module_ids": [
+        "protocol",
+        "group",
+        "store",
+        "handoff"
+      ],
+      "steps": [
+        "申请后其中一条带先被单条带交接移走",
+        "提交原申请时指出受影响的条带",
+        "确认其余条带未被改动且整组未生效"
+      ],
+      "success": "原申请以受影响的条带为由整组拒绝",
+      "failure": "竞争交接仍改动其余条带或静默部分生效",
+      "verification": "docker compose up -d --wait && docker compose run --rm --no-deps load python -m drill.run --workflow group-contention"
     }
   ],
   "complexity": {

@@ -54,6 +54,9 @@ def serve(action, desk):
                 status, result = 503, {'code':'storage_busy', 'message':'持久服务暂不可用'}
             except (BrokenPipeError, ConnectionResetError, TimeoutError):
                 return
+            except Exception:
+                logging.exception('未预期的服务错误')
+                status, result = 500, {'code':'internal_error', 'message':'服务内部错误'}
             try:
                 self.send(status, 'application/json; charset=utf-8', json.dumps(result, ensure_ascii=False).encode())
             except (BrokenPipeError, ConnectionResetError, TimeoutError):

@@ -5,7 +5,7 @@ async function call(path, data) {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.message || '请求无法完成');
+  if (!response.ok) throw Object.assign(new Error(result.message || '请求无法完成'), result);
   return result;
 }
 function status(text, error = false) {
@@ -24,7 +24,7 @@ async function detail(id) {
   el('detail').replaceChildren(node('strong', `#${id} · ${phases[result.job.state]}`), ...labels.map(x => node('div',x)));
 }
 async function refresh() {
-  const {routes, counts, head, recent, transfers} = await call('/api/state');
+  const {routes, counts, head, recent, transfers, groups} = await call('/api/state');
   el('head').textContent = head;
   el('route-list').replaceChildren(...routes.map(route => {
     const card = node('div', undefined, 'route');
@@ -44,6 +44,36 @@ async function refresh() {
       status('新租约发放线路已切换');
     }))])));
   el('recent').replaceChildren(table(['接收号','条带','索引片段','状态'], recent.map(j => [button(`#${j.seq}`,run(() => detail(j.seq))), bands[j.band], j.item, phases[j.state]])));
+  el('group-list').replaceChildren(table(['条带组','候选','前缀','结果'], (groups || []).map(g => [
+    g.bands.map(row => bands[row.band]).join(' + '),
+    pools[g.target],
+    g.fence,
+    g.activated ? groupResult(g) : pending(g)
+  ])));
+}
+function pending(g) {
+  const cell = node('div', undefined, 'group-actions');
+  cell.append(node('span', g.phase === 'mixed' ? '一条带已被其他交接移走，整组不会生效' : '待核对放行', 'note'),
+               button('核对并放行', run(() => release(g.id))));
+  return cell;
+}
+const bandsOf = band => bands[band] || band;
+function groupResult(g) {
+  if (g.phase === 'new') return `整组已生效 · 卷 ${g.volume}`;
+  if (g.phase === 'mixed') return '整组未生效：条带线路不一致';
+  return '整组未生效：仍为原线路';
+}
+async function release(id) {
+  try {
+    const result = await call(`/api/groups/${id}/activate`, {});
+    status(result.phase === 'new' ? `整组 ${result.bands.length} 条已放行至${pools[result.target]}第 ${result.bands[0].landed} 代`
+      : '整组未生效');
+  } catch (error) {
+    const bands = error.bands ? error.bands.map(b => bandsOf(b)).join('、') : '';
+    status(error.message + (bands ? `（受影响：${bands}）` : ''), true);
+  }
+  await refresh();
+  await audit();
 }
 async function audit() {
   const {fence, accepted, finished, pools:proofs} = await call('/api/reconcile');
@@ -66,6 +96,27 @@ function form(id, action) {
 }
 el('refresh').addEventListener('click', run(async () => { await refresh(); await audit(); status('已刷新'); }));
 el('audit-now').addEventListener('click', run(audit));
+el('group').addEventListener('submit', event => {
+  event.preventDefault();
+  const chosen = new FormData(event.target).getAll('bands');
+  const target = el('group').elements.namedItem('target').value;
+  run(async () => {
+    if (chosen.length < 2) throw new Error('请选择两条或三条条带');
+    const receipt = await call('/api/groups', {bands:chosen, target});
+    status(`已固定整组前缀 #${receipt.fence}，核对通过后可放行 ${receipt.bands.map(row => bandsOf(row.band)).join('、')}`);
+    await refresh();
+  })();
+});
+el('group-release').addEventListener('click', run(async () => {
+  const {bands, target} = el('group').elements;
+  const chosen = [...bands].filter(box => box.checked).map(box => box.value);
+  if (chosen.length < 2) throw new Error('请选择两条或三条条带');
+  const receipt = await call('/api/groups', {bands:chosen, target:target.value});
+  const result = await call(`/api/groups/${receipt.id}/activate`, {});
+  status(`已放行 ${result.bands.map(row => bandsOf(row.band)).join('、')} 至${pools[result.target]}`);
+  await refresh();
+  await audit();
+}));
 form('cross', async data => {
   const receipt = await call('/api/crossings', data);
   status(`已固定前缀 #${receipt.fence}，候选核对通过后可确认切换`);

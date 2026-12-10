@@ -19,7 +19,7 @@ docker compose up -d --wait
 docker compose run --rm --no-deps load python -m drill.run
 ```
 
-请在独立 Compose 运行区进行演练，保持各条带没有其他未完成的活动工作。演练针对 `shelf` 执行暂缓、过期和冲突，针对 `shoal` 正向及反向切换，针对 `silt` 执行四路发布和两路处理，保留发送时间、接收号、重投数量、结果及两个卷的前缀。演练使用新请求键，保留已完成数据，可在同一运行区再次执行。基线测试集延后。
+请在独立 Compose 运行区进行演练，保持各条带没有其他未完成的活动工作。演练针对 `shelf` 执行暂缓、过期和冲突，针对 `shoal` 正向及反向切换，针对 `silt` 执行四路发布和两路处理，保留发送时间、接收号、重投数量、结果及两个卷的前缀。成组交接用 `--workflow group-normal`（两条带正常交接）和 `--workflow group-contention`（三条带申请后其中一条先被单条带交接移走）各跑 128 条首发，要求 P95 不超过 250 ms，且任一时刻的路由快照对整组条带全旧或全新。演练使用新请求键，保留已完成数据，可在同一运行区再次执行。基线测试集延后。
 
 ## HTTP 交互
 
@@ -31,6 +31,9 @@ docker compose run --rm --no-deps load python -m drill.run
 | 请求详情 | `GET /api/job/{id}` | 查看接收状态、处理历史、是否持有未过期租约 |
 | 固定前缀 | `POST /api/crossings` | `{"band":"silt","target":"mist"}` |
 | 确认切换 | `POST /api/crossings/{id}/activate` | 候选落后或不可达返回 `409 candidate_unverified`，稍后仍可确认同一申请 |
+| 成组申请 | `POST /api/groups` | `{"bands":["silt","shoal"],"target":"mist"}`，两条或三条条带一次固定同一候选与前缀 |
+| 成组放行 | `POST /api/groups/{id}/activate` | 整组核对通过且各条带代次仍有效才同时生效；有一条被其他交接移走返回 `409 group_stale` 并列出受影响条带 |
+| 成组查看 | `GET /api/groups/{id}` | 各条带原线路、代次、是否已放行，`phase` 为 `old` / `new` / `mixed` |
 | 对照两侧 | `GET /api/reconcile` | 固定日志前缀、累计接收与终止数量、两侧卷身份与摘要匹配 |
 | 工作台视图 | `GET /api/state` | 各带线路、代次、按持久状态计数、最近请求和交接记录 |
 

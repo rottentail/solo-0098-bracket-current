@@ -3,12 +3,15 @@ import json
 import uuid
 
 from .concurrent import exercise
+from .groups import contention, normal
 from .normal import lifecycle, old_ticket
 
 ACTIONS = {
     'lifecycle': lifecycle,
     'crossing': old_ticket,
     'concurrent': lambda run: exercise(run, 32, .023),
+    'group-normal': lambda run: normal(run, 128),
+    'group-contention': lambda run: contention(run, 128),
 }
 
 

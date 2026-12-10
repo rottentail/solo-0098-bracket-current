@@ -27,3 +27,13 @@ def choice(value, field, options):
     if value not in options:
         raise Fault(400, 'invalid_choice', f'{field} 的取值无效')
     return value
+
+
+def selections(value, field, options, low, high):
+    if not isinstance(value, list) or not low <= len(value) <= high:
+        raise Fault(400, 'invalid_selection', f'{field} 必须选择 {low} 至 {high} 条')
+    if len(set(value)) != len(value):
+        raise Fault(400, 'invalid_selection', f'{field} 不能重复选择')
+    if any(not isinstance(item, str) or item not in options for item in value):
+        raise Fault(400, 'invalid_selection', f'{field} 的取值无效')
+    return sorted(value, key=options.index)
