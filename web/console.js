@@ -1,4 +1,4 @@
-import {bands, pools, phases, el, node, table, button} from './widgets.js';
+import {bands, pools, phases, phaseOf, el, node, table, button} from './widgets.js';
 
 async function call(path, data) {
   const response = await fetch(path, data === undefined ? {} : {
@@ -21,10 +21,20 @@ function run(action) {
 async function detail(id) {
   const result = await call(`/api/job/${id}`);
   const labels = result.attempts.map(a => `第 ${a.attempt} 次 · ${pools[a.pool]} ${a.epoch} 代 · ${phases[a.outcome] || '尚无结果'}`);
-  el('detail').replaceChildren(node('strong', `#${id} · ${phases[result.job.state]}`), ...labels.map(x => node('div',x)));
+  const nodes = [node('strong', `#${id} · ${phaseOf(result.job.state)}`), ...labels.map(x => node('div', x))];
+  if (result.lineage && result.lineage.depth > 0) {
+    const chain = result.lineage.ancestors.map(a => `#${a.id}（${phaseOf(a.state)}，操作号 ${a.via_op}）`).join(' → ');
+    nodes.push(node('div', `祖先链：${chain} → 本请求（根 #${result.lineage.root}）`));
+  }
+  if (result.redispatches && result.redispatches.length) {
+    for (const rd of result.redispatches) {
+      nodes.push(node('div', `重派操作 ${rd.op} → 派生 #${rd.derived} · 修订项 ${rd.item}`));
+    }
+  }
+  el('detail').replaceChildren(...nodes);
 }
 async function refresh() {
-  const {routes, counts, head, recent, transfers} = await call('/api/state');
+  const {routes, counts, head, recent, transfers, redispatches} = await call('/api/state');
   el('head').textContent = head;
   el('route-list').replaceChildren(...routes.map(route => {
     const card = node('div', undefined, 'route');
@@ -43,7 +53,13 @@ async function refresh() {
       await audit();
       status('新租约发放线路已切换');
     }))])));
-  el('recent').replaceChildren(table(['接收号','条带','索引片段','状态'], recent.map(j => [button(`#${j.seq}`,run(() => detail(j.seq))), bands[j.band], j.item, phases[j.state]])));
+  el('recent').replaceChildren(table(['接收号','条带','索引片段','状态','来源'], recent.map(j => [
+    button(`#${j.seq}`,run(() => detail(j.seq))), bands[j.band], j.item, phaseOf(j.state),
+    j.parent ? `重派自 #${j.parent}` : '登记'
+  ])));
+  el('redispatch-list').replaceChildren(table(['操作号','原失败','派生请求','修订处理项','事件'],
+    (redispatches || []).map(r => [r.op, button(`#${r.origin}`, run(() => detail(r.origin))),
+      button(`#${r.derived}`, run(() => detail(r.derived))), r.item, r.event])));
 }
 async function audit() {
   const {fence, accepted, finished, pools:proofs} = await call('/api/reconcile');
@@ -74,6 +90,11 @@ form('submit', async data => {
   const receipt = await call('/api/intake', data);
   status(`${receipt.replay ? '找到原回执' : '已登记'} #${receipt.id}`);
   if (!receipt.replay) el('submit').elements.namedItem('key').value = '';
+});
+form('redispatch', async data => {
+  const receipt = await call('/api/redispatch', data);
+  status(`${receipt.replay ? '操作号重投，返回原派生请求' : '已从终止记录重派'} #${receipt.id}（原失败 #${receipt.origin}）`);
+  await detail(receipt.id);
 });
 form('claim', async data => {
   const {lease} = await call('/api/claim', data);

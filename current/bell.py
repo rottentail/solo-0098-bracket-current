@@ -1,14 +1,14 @@
 """Redis only carries wakeups. The journal is the replay authority."""
 import socket
 
-from .config import POOLS
+from .config import BELL_HOST, POOLS
 
 
 def command(*args, timeout):
     data = [str(arg).encode() for arg in args]
     wire = f'*{len(data)}\r\n'.encode() + b''.join(
         f'${len(word)}\r\n'.encode() + word + b'\r\n' for word in data)
-    with socket.create_connection(('bell', 6379), timeout=timeout) as connection:
+    with socket.create_connection((BELL_HOST, 6379), timeout=timeout) as connection:
         connection.sendall(wire)
         with connection.makefile('rb') as stream:
             answer = stream.readline()

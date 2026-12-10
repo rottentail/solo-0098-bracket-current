@@ -26,12 +26,26 @@ docker compose run --rm --no-deps load python -m drill.run
 | 操作 | 路径 | 输入或观察 |
 | --- | --- | --- |
 | 登记 | `POST /api/intake` | `{"sender":"ops","key":"sample-1","band":"silt","item":"index-north-1"}` |
+| 重派 | `POST /api/redispatch` | `{"op":"op-1","id":3,"item":"index-fixed-1"}`，从已终止记录派生新请求；`item` 可省略以沿用原处理项 |
 | 领取 | `POST /api/claim` | `{"band":"silt","lease_ms":4000}`，空闲时返回 `lease: null` |
 | 处置 | `POST /api/settle` | `{"token":"领取返回的凭据","outcome":"done","delay_ms":0}`，另支持 `failed` 和 `defer` |
-| 请求详情 | `GET /api/job/{id}` | 查看接收状态、处理历史、是否持有未过期租约 |
+| 请求详情 | `GET /api/job/{id}` | 查看接收状态、处理历史、祖先链、重派操作、是否持有未过期租约 |
 | 固定前缀 | `POST /api/crossings` | `{"band":"silt","target":"mist"}` |
 | 确认切换 | `POST /api/crossings/{id}/activate` | 候选落后或不可达返回 `409 candidate_unverified`，稍后仍可确认同一申请 |
-| 对照两侧 | `GET /api/reconcile` | 固定日志前缀、累计接收与终止数量、两侧卷身份与摘要匹配 |
-| 工作台视图 | `GET /api/state` | 各带线路、代次、按持久状态计数、最近请求和交接记录 |
+| 对照两侧 | `GET /api/reconcile` | 固定日志前缀、累计接收、终止与重派数量、两侧卷身份与摘要匹配 |
+| 工作台视图 | `GET /api/state` | 各带线路、代次、按持久状态计数、最近请求、重派操作和交接记录 |
 
 条带 `silt`、`shoal`、`shelf` 分别对应浅滩、沙洲、礁脊。线路 `reed`、`mist` 分别对应苇口、岚口。候选落盘前缀决定新领取可见范围。旧凭据允许在租期内按约交付，超过截止点后会重新领取。同一个已确认凭据按原结果重试可取得原回执。
+
+## 终止记录重派
+
+已终止（`failed`）的请求不会自动再发放，值守人员从终止记录发起重派：
+
+- 请求带可重投的操作号 `op`、终止记录号 `id` 和修订后的处理项 `item`（省略则沿用原处理项）。同一操作号幂等：并发或重复重投返回同一派生请求，回执带 `replay: true`。
+- 同一操作号已绑定后，再用它指向别的失败记录或改变处理项返回 `409 op_conflict`，冲突回执仍回传原派生请求，原失败记录保持不变。
+- 每次重派只派生一条新请求，沿用原发布者与重投键，`jobs.root` 固定为最初失败、`parent` 指向上一代；被再次终止的派生请求可用新操作号继续重派，`GET /api/job/{id}` 的 `lineage` 给出完整祖先链与每跳操作号，`redispatches` 列出由该记录发起的全部重派。
+- 重派是顺序日志中的 `redispatch` 事件，两个独立卷各自收录；`/api/state` 列出最近重派操作，`/api/reconcile` 用摘要、接收/终态/重派计数核对两侧。原失败与派生结果的对应关系在两卷追平后仍可逐条追查。
+
+```sh
+docker compose run --rm --no-deps load python -m drill.run --workflow redispatch
+```

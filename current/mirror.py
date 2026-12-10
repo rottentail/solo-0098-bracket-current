@@ -24,8 +24,15 @@ def apply(batch):
             position += 1
             digest = expected
             if event['kind'] == 'intake':
-                db.execute('INSERT INTO inbox VALUES(?,?,?,?,?)',
-                           (position, event['sender'], event['key'], event['band'], event['item']))
+                db.execute('INSERT INTO inbox(id,sender,key,band,item,root) VALUES(?,?,?,?,?,?)',
+                           (position, event['sender'], event['key'], event['band'], event['item'], position))
+            elif event['kind'] == 'redispatch':
+                db.execute('INSERT INTO inbox(id,sender,key,band,item,root,parent,redispatch_op) '
+                           'VALUES(?,?,?,?,?,?,?,?)',
+                           (position, event['sender'], event['key'], event['band'], event['item'],
+                            event['root'], event['parent'], event['op']))
+                db.execute('INSERT INTO redispatches(op,origin,derived,item,event) VALUES(?,?,?,?,?)',
+                           (event['op'], event['origin'], position, event['item'], position))
             elif event['kind'] == 'finish':
                 db.execute('INSERT INTO finished VALUES(?,?,?,?,?,?)',
                            (event['job'], position, event['outcome'], event['attempt'], event['pool'], event['epoch']))
@@ -49,4 +56,5 @@ def witness(fence, include_counts):
             boundary = position if fence is None else fence
             result['accepted'] = db.execute('SELECT COUNT(*) FROM inbox WHERE id<=?', (boundary,)).fetchone()[0]
             result['finished'] = db.execute('SELECT COUNT(*) FROM finished WHERE event<=?', (boundary,)).fetchone()[0]
+            result['redispatched'] = db.execute('SELECT COUNT(*) FROM redispatches WHERE event<=?', (boundary,)).fetchone()[0]
         return result

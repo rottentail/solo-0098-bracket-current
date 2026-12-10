@@ -1,6 +1,6 @@
 import re
 
-from . import issuing, intake, journal, observatory, disposition, transfers
+from . import issuing, intake, journal, observatory, disposition, redispatch, transfers
 from .errors import Fault
 from .inputs import query_integer
 
@@ -8,6 +8,7 @@ PUBLIC = {
     ('GET', '/api/state'): lambda _: observatory.state(),
     ('GET', '/api/reconcile'): lambda _: observatory.reconcile(),
     ('POST', '/api/intake'): intake.submit,
+    ('POST', '/api/redispatch'): redispatch.redispatch,
     ('POST', '/api/claim'): issuing.claim,
     ('POST', '/api/settle'): disposition.settle,
     ('POST', '/api/crossings'): transfers.request,

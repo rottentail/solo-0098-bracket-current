@@ -4,11 +4,13 @@ import uuid
 
 from .concurrent import exercise
 from .normal import lifecycle, old_ticket
+from .redispatches import redispatch_workflow
 
 ACTIONS = {
     'lifecycle': lifecycle,
     'crossing': old_ticket,
     'concurrent': lambda run: exercise(run, 32, .023),
+    'redispatch': redispatch_workflow,
 }
 
 
