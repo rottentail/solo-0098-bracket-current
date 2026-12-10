@@ -21,6 +21,21 @@ docker compose run --rm --no-deps load python -m drill.run
 
 请在独立 Compose 运行区进行演练，保持各条带没有其他未完成的活动工作。演练针对 `shelf` 执行暂缓、过期和冲突，针对 `shoal` 正向及反向切换，针对 `silt` 执行四路发布和两路处理，保留发送时间、接收号、重投数量、结果及两个卷的前缀。演练使用新请求键，保留已完成数据，可在同一运行区再次执行。基线测试集延后。
 
+## 生命周期统一裁决与可重跑核对（r007）
+
+领取资格、既有回执重投、旧尝试超期与重领四类规则已收拢到 `current/lifecycle.py` 一处纯裁决（显式毫秒时间 + 事务内已读事实），`POST /api/claim`、`POST /api/settle` 与 `GET /api/job/{id}` 共用同一真值表；竞争正确性由写事务与 `BEGIN IMMEDIATE` 串行化保住。
+
+无 Docker 也可重跑完整核对（仅需 Python 3.11+ 标准库，自动用基线提交 `4925b1a` 导出对照快照、在回环端口启动三套真实服务）：
+
+```sh
+bash verify/run_all.sh                 # 规则矩阵 + 30 组前后对照 + 四路演练 + 存量兼容
+python3 verify/qa.py compare --groups G12,G22,G24,G26,G31
+python3 verify/qa.py drill             # 四路持续登记，首发 P95 闸门 250ms
+python3 verify/qa.py compat            # 基线数据与原凭据升级后可读可用
+```
+
+对照报告在 `verify/reports/comparison-report.md`（HTTP 状态、可领取性、事件因果逐项比对），四路演练报告在 `verify/reports/fourway-report.md`，存量兼容报告在 `verify/reports/compat-report.md`。Compose 内可直接运行新增的四路工作流：`docker compose run --rm --no-deps load python -m drill.run --workflow fourway`。
+
 ## HTTP 交互
 
 | 操作 | 路径 | 输入或观察 |

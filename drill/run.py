@@ -3,12 +3,14 @@ import json
 import uuid
 
 from .concurrent import exercise
+from .fourway import run_four_way
 from .normal import lifecycle, old_ticket
 
 ACTIONS = {
     'lifecycle': lifecycle,
     'crossing': old_ticket,
     'concurrent': lambda run: exercise(run, 32, .023),
+    'fourway': lambda run: run_four_way(run),
 }
 
 

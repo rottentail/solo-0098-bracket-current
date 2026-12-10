@@ -1,0 +1,113 @@
+{
+  "run": "qa-20261210-030612-4e6775",
+  "paths": 4,
+  "first_registrations": 96,
+  "duplicate_replays": 96,
+  "consumed_outcomes": 96,
+  "p95_ms": 63.83,
+  "p50_ms": 8.95,
+  "max_ms": 118.07,
+  "p95_limit_ms": 250.0,
+  "p95_pass": true,
+  "latency_samples": 96,
+  "silt_outcome_pools": {
+    "reed": 7,
+    "mist": 89
+  },
+  "silt_old_anchor_pool": "reed",
+  "checkpoints": {
+    "silt_cross": {
+      "ticket": {
+        "origin": "reed",
+        "target": "mist",
+        "epoch": 1,
+        "fence": 22
+      },
+      "activated_volume": "80308bc92bd37007",
+      "old_anchor_result": {
+        "id": 1,
+        "pool": "reed",
+        "epoch": 1,
+        "event": 30
+      }
+    },
+    "shoal_cross_line": {
+      "forward": {
+        "id": "488eaa0b50858044f3f999f0",
+        "origin": "reed",
+        "target": "mist",
+        "epoch": 1
+      },
+      "stale": "stale_transfer",
+      "new_result": {
+        "pool": "mist",
+        "epoch": 2,
+        "event": 111
+      },
+      "old_result": {
+        "pool": "reed",
+        "epoch": 1,
+        "event": 113,
+        "replay_event": 113
+      },
+      "old_conflict": "outcome_conflict",
+      "reverse": {
+        "id": "6f22c12bc9114d8fc085108f",
+        "origin": "mist",
+        "target": "reed",
+        "epoch": 2,
+        "volume": "f4f07d45d6a859c8"
+      }
+    },
+    "shelf_deadline": {
+      "job": 120,
+      "old_rejected": "lease_elapsed",
+      "second_event": 187,
+      "replay_event": 187,
+      "conflict": "outcome_conflict"
+    },
+    "shelf_defer": {
+      "job": 188,
+      "delay_hidden": true,
+      "redrive_attempt": 2,
+      "event": 202
+    }
+  },
+  "mirrors": {
+    "fence": 202,
+    "digest": "e6204ace93d421c65c93e5dae7215cf53c1ea1af5cdadd8e6c743481f62ed1ce",
+    "accepted": 101,
+    "finished": 101,
+    "pools": [
+      {
+        "pool": "reed",
+        "volume": "f4f07d45d6a859c8",
+        "head": 202,
+        "fence": 202,
+        "status": "ready",
+        "digest": "e6204ace93d421c65c93e5dae7215cf53c1ea1af5cdadd8e6c743481f62ed1ce",
+        "accepted": 101,
+        "finished": 101,
+        "matched": true
+      },
+      {
+        "pool": "mist",
+        "volume": "80308bc92bd37007",
+        "head": 202,
+        "fence": 202,
+        "status": "ready",
+        "digest": "e6204ace93d421c65c93e5dae7215cf53c1ea1af5cdadd8e6c743481f62ed1ce",
+        "accepted": 101,
+        "finished": 101,
+        "matched": true
+      }
+    ]
+  },
+  "run_id": "20261210-030612-4e6775",
+  "desk_url": "http://127.0.0.1:41937",
+  "bell": {
+    "host": "127.0.0.1",
+    "port": 44965,
+    "stub": true
+  }
+}

@@ -1,0 +1,1012 @@
+{
+  "run_id": "20261210-030542-cf6107",
+  "started_at": "2026-12-10T03:05:42.066152+00:00",
+  "finished_at": "2026-12-10T03:06:12.266507+00:00",
+  "baseline_rev": "4925b1a",
+  "thresholds": {
+    "groups_required": 24
+  },
+  "total": 30,
+  "passed": 30,
+  "failed": 0,
+  "groups": [
+    {
+      "id": "G01",
+      "title": "首次登记与详情可领取判定",
+      "coverage": "intake-first;detail-claimable",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.9,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 7,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 7,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G01/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G01/refactor/home"
+      }
+    },
+    {
+      "id": "G02",
+      "title": "相同接收键重投返回原接收号",
+      "coverage": "intake-repeat",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.9,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 4,
+        "checks_failed": 0,
+        "steps": 2,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 4,
+        "checks_failed": 0,
+        "steps": 2,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G02/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G02/refactor/home"
+      }
+    },
+    {
+      "id": "G03",
+      "title": "同键不同内容冲突且保留原任务",
+      "coverage": "intake-conflict",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.9,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 6,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 6,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G03/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G03/refactor/home"
+      }
+    },
+    {
+      "id": "G04",
+      "title": "登记输入与报文校验",
+      "coverage": "validation",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.1,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 7,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 7,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G04/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G04/refactor/home"
+      }
+    },
+    {
+      "id": "G05",
+      "title": "空门与领取参数边界",
+      "coverage": "claim-empty;validation",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.1,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 5,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 5,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G05/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G05/refactor/home"
+      }
+    },
+    {
+      "id": "G06",
+      "title": "领取发放形状与详情持有判定",
+      "coverage": "claim-issue;lease-live",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.9,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 9,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 9,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G06/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G06/refactor/home"
+      }
+    },
+    {
+      "id": "G07",
+      "title": "done 登记与终态详情",
+      "coverage": "settle-done;event-causality",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.4,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 7,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 7,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G07/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G07/refactor/home"
+      }
+    },
+    {
+      "id": "G08",
+      "title": "failed 终止后不再发放",
+      "coverage": "settle-failed;closed",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.4,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 5,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 5,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G08/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G08/refactor/home"
+      }
+    },
+    {
+      "id": "G09",
+      "title": "未知凭据与处置参数校验",
+      "coverage": "unknown-lease;validation",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.1,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 8,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 8,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G09/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G09/refactor/home"
+      }
+    },
+    {
+      "id": "G10",
+      "title": "已登记后相同处置重投取原回执",
+      "coverage": "result-repeat-same",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.4,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 5,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 5,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G10/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G10/refactor/home"
+      }
+    },
+    {
+      "id": "G11",
+      "title": "已登记后不同处置重投冲突",
+      "coverage": "result-repeat-conflict",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.4,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 6,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 6,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G11/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G11/refactor/home"
+      }
+    },
+    {
+      "id": "G12",
+      "title": "截止前后、超期拒绝、重领与第二次尝试",
+      "coverage": "deadline-before-after;reclaim;second-attempt",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.9,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 22,
+        "checks_failed": 0,
+        "steps": 12,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 22,
+        "checks_failed": 0,
+        "steps": 12,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G12/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G12/refactor/home"
+      }
+    },
+    {
+      "id": "G14",
+      "title": "暂缓窗口内不可领、到点后重领",
+      "coverage": "defer-pending;defer-due",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.4,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 14,
+        "checks_failed": 0,
+        "steps": 8,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 14,
+        "checks_failed": 0,
+        "steps": 8,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G14/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G14/refactor/home"
+      }
+    },
+    {
+      "id": "G15",
+      "title": "暂缓回执相同重投/不同延迟冲突",
+      "coverage": "defer-repeat;defer-conflict",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.9,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 11,
+        "checks_failed": 0,
+        "steps": 6,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 11,
+        "checks_failed": 0,
+        "steps": 6,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G15/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G15/refactor/home"
+      }
+    },
+    {
+      "id": "G16",
+      "title": "旧尝试超期链与第二次尝试已发放",
+      "coverage": "expired;second-attempt-issued",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.3,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 14,
+        "checks_failed": 0,
+        "steps": 7,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 14,
+        "checks_failed": 0,
+        "steps": 7,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G16/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G16/refactor/home"
+      }
+    },
+    {
+      "id": "G17",
+      "title": "交接申请冻结前缀与代次",
+      "coverage": "crossing-freeze",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.1,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 6,
+        "checks_failed": 0,
+        "steps": 2,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 6,
+        "checks_failed": 0,
+        "steps": 2,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G17/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G17/refactor/home"
+      }
+    },
+    {
+      "id": "G18",
+      "title": "候选不可达返回未核对、恢复后同一申请确认",
+      "coverage": "candidate-offline;retry-same-application;switch",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.9,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 6,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 6,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G18/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G18/refactor/home"
+      }
+    },
+    {
+      "id": "G19",
+      "title": "候选落后追平后确认同一申请",
+      "coverage": "candidate-behind;catch-up",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.8,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 7,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 7,
+        "checks_failed": 0,
+        "steps": 4,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G19/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G19/refactor/home"
+      }
+    },
+    {
+      "id": "G20",
+      "title": "并行交接申请的代次竞争",
+      "coverage": "stale-transfer",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.1,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 5,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 5,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G20/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G20/refactor/home"
+      }
+    },
+    {
+      "id": "G21",
+      "title": "反向移交使用新代次证明",
+      "coverage": "reverse-crossing",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.2,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 6,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 6,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G21/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G21/refactor/home"
+      }
+    },
+    {
+      "id": "G22",
+      "title": "旧线切换后旧凭据提交与回执重投",
+      "coverage": "old-line-after-switch;old-confirm;repeat",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.9,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 22,
+        "checks_failed": 0,
+        "steps": 12,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 22,
+        "checks_failed": 0,
+        "steps": 12,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G22/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G22/refactor/home"
+      }
+    },
+    {
+      "id": "G23",
+      "title": "两条带切换彼此独立且旧线可确认",
+      "coverage": "multi-band;cross-line",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.8,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 16,
+        "checks_failed": 0,
+        "steps": 11,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 16,
+        "checks_failed": 0,
+        "steps": 11,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G23/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G23/refactor/home"
+      }
+    },
+    {
+      "id": "G24",
+      "title": "同凭据八线程并发登记只生效一次",
+      "coverage": "race-same-token;idempotency",
+      "mode": "invariants",
+      "passed": true,
+      "elapsed_s": 1.4,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 6,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {
+          "race_same_token": {
+            "statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200
+            ],
+            "non200_codes": [],
+            "replay_false": 1,
+            "replay_true": 7,
+            "distinct_events": [
+              2
+            ]
+          }
+        }
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 6,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {
+          "race_same_token": {
+            "statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200
+            ],
+            "non200_codes": [],
+            "replay_false": 1,
+            "replay_true": 7,
+            "distinct_events": [
+              2
+            ]
+          }
+        }
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G24/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G24/refactor/home"
+      }
+    },
+    {
+      "id": "G25",
+      "title": "十二线程并发领取同一任务只发一个凭据",
+      "coverage": "race-claim;issued",
+      "mode": "invariants",
+      "passed": true,
+      "elapsed_s": 0.9,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 4,
+        "checks_failed": 0,
+        "steps": 2,
+        "summary": {
+          "race_claim_single_job": {
+            "statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200
+            ],
+            "non_null_leases": 1,
+            "lease_ids": [
+              1
+            ],
+            "attempts": [
+              1
+            ],
+            "tokens_distinct": 1,
+            "null_claims": 11
+          }
+        }
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 4,
+        "checks_failed": 0,
+        "steps": 2,
+        "summary": {
+          "race_claim_single_job": {
+            "statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200
+            ],
+            "non_null_leases": 1,
+            "lease_ids": [
+              1
+            ],
+            "attempts": [
+              1
+            ],
+            "tokens_distinct": 1,
+            "null_claims": 11
+          }
+        }
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G25/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G25/refactor/home"
+      }
+    },
+    {
+      "id": "G26",
+      "title": "截止点提交与重领竞争的安全不变量（分支不定）",
+      "coverage": "mixed-race;time-boundary;safety",
+      "mode": "safety",
+      "passed": true,
+      "elapsed_s": 1.8,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {
+          "mixed_boundary_race": {
+            "rounds": [
+              {
+                "round": "straddle",
+                "branch": "settled",
+                "settle_statuses": [
+                  200,
+                  200,
+                  200
+                ],
+                "settle_codes": [],
+                "settle_replay_false": 1,
+                "claim_non_null": 0,
+                "claim_attempts": [],
+                "final_state": "done",
+                "final_attempt": 1,
+                "detail_outcomes": [
+                  "done"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {
+          "mixed_boundary_race": {
+            "rounds": [
+              {
+                "round": "straddle",
+                "branch": "settled",
+                "settle_statuses": [
+                  200,
+                  200,
+                  200
+                ],
+                "settle_codes": [],
+                "settle_replay_false": 1,
+                "claim_non_null": 0,
+                "claim_attempts": [],
+                "final_state": "done",
+                "final_attempt": 1,
+                "detail_outcomes": [
+                  "done"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G26/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G26/refactor/home"
+      }
+    },
+    {
+      "id": "G31",
+      "title": "过截止后并发提交/重领：旧提交全拒且只发一次新尝试",
+      "coverage": "post-deadline-race;reclaim",
+      "mode": "invariants",
+      "passed": true,
+      "elapsed_s": 1.7,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {
+          "post_deadline_reclaim_race": {
+            "round": "after-deadline",
+            "branch": "reclaimed",
+            "settle_statuses": [
+              409,
+              409,
+              409
+            ],
+            "settle_codes": [
+              "lease_elapsed",
+              "lease_elapsed",
+              "lease_elapsed"
+            ],
+            "settle_replay_false": 0,
+            "claim_non_null": 1,
+            "claim_attempts": [
+              2
+            ],
+            "final_state": "leased",
+            "final_attempt": 2,
+            "detail_outcomes": [
+              null,
+              null
+            ]
+          }
+        }
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {
+          "post_deadline_reclaim_race": {
+            "round": "after-deadline",
+            "branch": "reclaimed",
+            "settle_statuses": [
+              409,
+              409,
+              409
+            ],
+            "settle_codes": [
+              "lease_elapsed",
+              "lease_elapsed",
+              "lease_elapsed"
+            ],
+            "settle_replay_false": 0,
+            "claim_non_null": 1,
+            "claim_attempts": [
+              2
+            ],
+            "final_state": "leased",
+            "final_attempt": 2,
+            "detail_outcomes": [
+              null,
+              null
+            ]
+          }
+        }
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G31/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G31/refactor/home"
+      }
+    },
+    {
+      "id": "G27",
+      "title": "持续生命周期下的事件因果与双边一致",
+      "coverage": "causality;mirror;defer-redrive",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.3,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 13,
+        "checks_failed": 0,
+        "steps": 9,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 13,
+        "checks_failed": 0,
+        "steps": 9,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G27/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G27/refactor/home"
+      }
+    },
+    {
+      "id": "G28",
+      "title": "日志分页与页长约束",
+      "coverage": "journal-pagination",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.8,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 6,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 10,
+        "checks_failed": 0,
+        "steps": 6,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G28/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G28/refactor/home"
+      }
+    },
+    {
+      "id": "G29",
+      "title": "详情完整尝试历史",
+      "coverage": "detail-history",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 1.3,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 9,
+        "checks_failed": 0,
+        "steps": 7,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 9,
+        "checks_failed": 0,
+        "steps": 7,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G29/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G29/refactor/home"
+      }
+    },
+    {
+      "id": "G30",
+      "title": "健康检查与工作台静态资源",
+      "coverage": "health;web-assets",
+      "mode": "trace",
+      "passed": true,
+      "elapsed_s": 0.1,
+      "problems": [],
+      "baseline": {
+        "exception": null,
+        "checks_total": 4,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {}
+      },
+      "refactor": {
+        "exception": null,
+        "checks_total": 4,
+        "checks_failed": 0,
+        "steps": 3,
+        "summary": {}
+      },
+      "homes": {
+        "baseline": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G30/baseline/home",
+        "refactor": "/tmp/bracket-qa/runs/20261210-030542-cf6107/G30/refactor/home"
+      }
+    }
+  ]
+}

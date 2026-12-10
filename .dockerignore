@@ -2,3 +2,6 @@ __pycache__/
 *.py[cod]
 *.sqlite*
 .env
+
+# 本地核对套件不进入运行镜像
+verify/

@@ -1,0 +1,173 @@
+{
+  "checks": [
+    {
+      "name": "legacy crossing generation preserved",
+      "ok": true,
+      "detail": "{'shelf': ('reed', 1), 'shoal': ('mist', 2), 'silt': ('reed', 1)}"
+    },
+    {
+      "name": "untouched bands stay reed/1",
+      "ok": true,
+      "detail": "{'shelf': ('reed', 1), 'shoal': ('mist', 2), 'silt': ('reed', 1)}"
+    },
+    {
+      "name": "legacy live job readable with same attempt",
+      "ok": true,
+      "detail": "{'seq': 1, 'sender': 'compat-legacy-ops', 'key': 'legacy-live', 'band': 'silt', 'item': 'index-legacy-live', 'state': 'leased', 'ready_at': 1796871975168, 'attempt': 1}"
+    },
+    {
+      "name": "baseline long credential still live under refactored rules",
+      "ok": true,
+      "detail": "{'lease_live': True, 'claimable': False, 'reason': 'lease_live'}"
+    },
+    {
+      "name": "legacy lease line identity preserved",
+      "ok": true,
+      "detail": "[{'attempt': 1, 'pool': 'reed', 'epoch': 1, 'issued': 1796871975815, 'deadline': 1796871990815, 'outcome': None, 'event': None, 'committed': None}]"
+    },
+    {
+      "name": "baseline credential accepted by refactored settle",
+      "ok": true,
+      "detail": "{'id': 1, 'outcome': 'done', 'committed': 1796871977415, 'event': 6, 'pool': 'reed', 'epoch': 1, 'replay': False}"
+    },
+    {
+      "name": "legacy credential receipt redelivers same event",
+      "ok": true,
+      "detail": "{'id': 1, 'outcome': 'done', 'committed': 1796871977415, 'event': 6, 'pool': 'reed', 'epoch': 1, 'replay': True}"
+    },
+    {
+      "name": "legacy credential conflicting disposition rejected",
+      "ok": true,
+      "detail": "{'code': 'outcome_conflict', 'message': '该凭据已有不同的处置结果'}"
+    },
+    {
+      "name": "baseline registered receipt replays original event",
+      "ok": true,
+      "detail": "{'got': 3, 'seed': 3}"
+    },
+    {
+      "name": "baseline receipt conflict still 409",
+      "ok": true,
+      "detail": "{'code': 'outcome_conflict', 'message': '该凭据已有不同的处置结果'}"
+    },
+    {
+      "name": "baseline expired token still rejected",
+      "ok": true,
+      "detail": "{'code': 'lease_elapsed', 'message': '领取凭据已失效'}"
+    },
+    {
+      "name": "baseline second-attempt credential still committable",
+      "ok": true,
+      "detail": "{'id': 4, 'outcome': 'failed', 'committed': 1796871977524, 'event': 7, 'pool': 'reed', 'epoch': 1, 'replay': False}"
+    },
+    {
+      "name": "legacy cross-line old credential confirms on old line after upgrade",
+      "ok": true,
+      "detail": "{'id': 5, 'outcome': 'done', 'committed': 1796871977623, 'event': 8, 'pool': 'reed', 'epoch': 1, 'replay': False}"
+    },
+    {
+      "name": "refactored intake works on legacy database",
+      "ok": true,
+      "detail": "{'id': 9, 'replay': False}"
+    },
+    {
+      "name": "new journal position continues after legacy chain",
+      "ok": true,
+      "detail": "{'new_id': 9, 'legacy_finish_event': 3}"
+    },
+    {
+      "name": "refactored claim on upgraded legacy route",
+      "ok": true,
+      "detail": "{'id': 9, 'item': 'index-upgrade-new', 'token': '13607c286fe7f10450ff2d84da52a72fa309dc39', 'attempt': 1, 'pool': 'reed', 'epoch': 1, 'deadline': 1796871981877}"
+    },
+    {
+      "name": "refactored settle on upgraded data",
+      "ok": true,
+      "detail": "{'id': 9, 'outcome': 'done', 'committed': 1796871977890, 'event': 10, 'pool': 'reed', 'epoch': 1, 'replay': False}"
+    },
+    {
+      "name": "both legacy volumes reconcile after upgrade",
+      "ok": true,
+      "detail": "[{'pool': 'reed', 'volume': '1873022bde6312d4', 'head': 10, 'fence': 10, 'status': 'ready', 'digest': '506e895765b6896f0b585bc9438f778151a9b6131c4aa9990e010f34ec04cca5', 'accepted': 5, 'finished': 5, 'matched': True}, {'pool': 'mist', 'volume': '85b138b219c1f0a7', 'head': 10, 'fence': 10, 'status': 'ready', 'digest': '506e895765b6896f0b585bc9438f778151a9b6131c4aa9990e010f34ec04cca5', 'accepted': 5, 'finished': 5, 'matched': True}]"
+    },
+    {
+      "name": "causal graph/invariants clean after upgrade",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "desk sqlite integrity ok",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "reed legacy volume integrity and chain",
+      "ok": true,
+      "detail": "{'integrity': 'ok', 'chain_ok': True}"
+    },
+    {
+      "name": "mist legacy volume integrity and chain",
+      "ok": true,
+      "detail": "{'integrity': 'ok', 'chain_ok': True}"
+    }
+  ],
+  "graph": {
+    "journal_events": 10,
+    "jobs": 5,
+    "leases": 6,
+    "decisions": 5,
+    "mirror_copied": {
+      "reed": 10,
+      "mist": 10
+    },
+    "desk_tail": "506e895765b6896f0b585bc9438f778151a9b6131c4aa9990e010f34ec04cca5"
+  },
+  "facts": {
+    "live": {
+      "job": 1,
+      "token": "e50bfac7e3a7502d10ebb3f09227e7066bc4f314",
+      "attempt": 1,
+      "pool": "reed",
+      "epoch": 1
+    },
+    "done": {
+      "job": 2,
+      "token": "7792b607b367aa751533db58dfb449fa722ebf45",
+      "event": 3,
+      "committed": 1796871976322
+    },
+    "expired_chain": {
+      "job": 4,
+      "old_token": "cfa43b01895e863f6f200e0a1e66cb8c8f0284c7",
+      "old_attempt": 1,
+      "new_token": "aaecbf2a15a6cdfc53caa3930d1bc50784171996",
+      "new_attempt": 2
+    },
+    "cross": {
+      "job": 5,
+      "token": "645cb0afc0968d8b3deec08e8739469d850a8fbe",
+      "attempt": 1,
+      "pool": "reed",
+      "epoch": 1,
+      "transfer": "1253a0957e8057cee481c130",
+      "activated": 1796871977285,
+      "target": "mist"
+    },
+    "seed_head": {
+      "entries": [
+        {
+          "seq": 1,
+          "event": {
+            "band": "silt",
+            "item": "index-legacy-live",
+            "key": "legacy-live",
+            "kind": "intake",
+            "sender": "compat-legacy-ops"
+          },
+          "digest": "53ea39297dac4aefba46214f7a9b469655f25f3b8f17a8d0f87031f50b199c95"
+        }
+      ]
+    }
+  },
+  "passed": true
+}

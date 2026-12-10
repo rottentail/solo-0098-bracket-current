@@ -1,4 +1,4 @@
-from . import journal, lease_store, pool_client
+from . import journal, lease_store, lifecycle, pool_client
 from .clock import milliseconds
 from .database import transaction
 from .errors import Fault
@@ -14,8 +14,11 @@ def job(position):
         result = {'job': dict(row), 'attempts': [dict(lease) for lease in leases]}
         now = milliseconds()
         current = lease_store.current(db, row)
-        result['lease_live'] = row['state'] == 'leased' and current['deadline'] > now
-        result['claimable'] = row['state'] == 'ready' and row['ready_at'] <= now or row['state'] == 'leased' and not result['lease_live']
+        # 详情的可领取/持有判定与 POST /api/claim、POST /api/settle 共用同一裁决。
+        verdict = lifecycle.claim_verdict(row, current, now)
+        result['lease_live'] = verdict.live
+        result['claimable'] = verdict.claimable
+        result['claim_reason'] = verdict.reason
         return result
 
 

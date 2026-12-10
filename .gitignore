@@ -2,3 +2,8 @@ __pycache__/
 *.py[cod]
 *.sqlite*
 .env
+
+# r007 核对套件生成物（可由 qa.py 从基线提交重新导出/运行）
+verify/snapshots-baseline/
+verify/runs/
+__pycache__/
