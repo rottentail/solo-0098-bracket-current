@@ -1,6 +1,6 @@
 import secrets
 
-from . import journal, pool_client, routes
+from . import journal, pool_client, routes, waiting
 from .clock import milliseconds
 from .config import BANDS, POOLS
 from .database import transaction
@@ -47,4 +47,6 @@ def activate(transfer_id):
         routes.promote(db, transfer['band'], transfer['target'], transfer['epoch'] + 1)
         db.execute('UPDATE transfers SET activated=?,volume=? WHERE id=?',
                    (milliseconds(), proof['volume'], transfer_id))
-        return dict(fetch(db, transfer_id))
+        result = dict(fetch(db, transfer_id))
+    waiting.notify(transfer['band'])
+    return result

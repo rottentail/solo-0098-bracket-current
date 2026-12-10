@@ -1,12 +1,14 @@
 import json
 import logging
+import select
+import socket
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, urlsplit
 
 from . import static
 from .config import PORT
-from .errors import Fault
+from .errors import ClientGone, Fault
 
 MAX_BODY = 8192
 
@@ -34,6 +36,14 @@ def serve(action, desk):
             except (ValueError, UnicodeError):
                 raise Fault(400, 'invalid_body', '请求必须是有效的 JSON 对象') from None
 
+        def alive(self):
+            """等待式领取期间探测客户端是否仍然连接；断开则不再为其发放。"""
+            try:
+                readable, _, _ = select.select([self.request], [], [], 0)
+                return not readable or bool(self.request.recv(1, socket.MSG_PEEK))
+            except OSError:
+                return False
+
         def respond(self):
             request = urlsplit(self.path)
             status = 200
@@ -46,7 +56,9 @@ def serve(action, desk):
                         self.send(200, *asset)
                         return
                     body = self.read_body() if self.command == 'POST' else {}
-                    result = action(self.command, request.path, dict(parse_qsl(request.query)), body)
+                    result = action(self.command, request.path, dict(parse_qsl(request.query)), body, self.alive)
+            except ClientGone:
+                return
             except Fault as fault:
                 status, result = fault.status, fault.wire()
             except sqlite3.OperationalError as error:

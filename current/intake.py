@@ -1,4 +1,4 @@
-from . import bell, journal
+from . import bell, journal, waiting
 from .clock import milliseconds
 from .config import BANDS
 from .database import transaction
@@ -21,4 +21,5 @@ def submit(data):
         db.execute('INSERT INTO jobs(seq,sender,key,band,item,state,ready_at) VALUES(?,?,?,?,?,\'ready\',?)',
                    (position, sender, key, band, item, milliseconds()))
     bell.ring()
+    waiting.notify(band)
     return {'id': position, 'replay': False}

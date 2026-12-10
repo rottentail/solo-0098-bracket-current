@@ -11,3 +11,4 @@ POOL_URLS = {pool: f'http://{pool}:8080' for pool in POOLS}
 LEASE_MIN_MS = 100
 LEASE_MAX_MS = 15_000
 DEFER_MAX_MS = 30_000
+WAIT_MAX_MS = 2_000

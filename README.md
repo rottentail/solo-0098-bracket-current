@@ -26,7 +26,7 @@ docker compose run --rm --no-deps load python -m drill.run
 | 操作 | 路径 | 输入或观察 |
 | --- | --- | --- |
 | 登记 | `POST /api/intake` | `{"sender":"ops","key":"sample-1","band":"silt","item":"index-north-1"}` |
-| 领取 | `POST /api/claim` | `{"band":"silt","lease_ms":4000}`，空闲时返回 `lease: null` |
+| 领取 | `POST /api/claim` | `{"band":"silt","lease_ms":4000}`，空闲时返回 `lease: null`；可附 `"wait_ms":2000` 等待可领取项 |
 | 处置 | `POST /api/settle` | `{"token":"领取返回的凭据","outcome":"done","delay_ms":0}`，另支持 `failed` 和 `defer` |
 | 请求详情 | `GET /api/job/{id}` | 查看接收状态、处理历史、是否持有未过期租约 |
 | 固定前缀 | `POST /api/crossings` | `{"band":"silt","target":"mist"}` |
@@ -35,3 +35,5 @@ docker compose run --rm --no-deps load python -m drill.run
 | 工作台视图 | `GET /api/state` | 各带线路、代次、按持久状态计数、最近请求和交接记录 |
 
 条带 `silt`、`shoal`、`shelf` 分别对应浅滩、沙洲、礁脊。线路 `reed`、`mist` 分别对应苇口、岚口。候选落盘前缀决定新领取可见范围。旧凭据允许在租期内按约交付，超过截止点后会重新领取。同一个已确认凭据按原结果重试可取得原回执。
+
+领取附带的 `wait_ms` 最长 2000 毫秒：空条带时等待至多为该时长，期间出现可领取任务即按当时实际线路发放，不带该字段的领取保持立即空回。等待不放宽可见性判定，暂缓到点与租约过期同样会唤醒等待者；等待期间客户端断开的，不再为其发放。`GET /api/state` 的 `waiting` 给出各条带当前等待中的领取数。

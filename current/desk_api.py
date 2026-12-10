@@ -8,13 +8,14 @@ PUBLIC = {
     ('GET', '/api/state'): lambda _: observatory.state(),
     ('GET', '/api/reconcile'): lambda _: observatory.reconcile(),
     ('POST', '/api/intake'): intake.submit,
-    ('POST', '/api/claim'): issuing.claim,
     ('POST', '/api/settle'): disposition.settle,
     ('POST', '/api/crossings'): transfers.request,
 }
 
 
-def handle(method, route, query, body):
+def handle(method, route, query, body, alive=None):
+    if (method, route) == ('POST', '/api/claim'):
+        return issuing.claim(body, alive)
     action = PUBLIC.get((method, route))
     if action:
         return action(body)

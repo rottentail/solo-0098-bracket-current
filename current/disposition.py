@@ -1,4 +1,4 @@
-from . import bell, journal
+from . import bell, journal, waiting
 from .clock import milliseconds
 from .config import DEFER_MAX_MS
 from .database import transaction
@@ -34,6 +34,8 @@ def settle(data):
         db.execute('INSERT INTO decisions VALUES(?,?,?,?,?)', (token, outcome, delay, now, event))
     if event is not None:
         bell.ring()
+    if outcome == 'defer':
+        waiting.notify(job['band'])
     return receipt(lease, {'outcome':outcome, 'committed':now, 'event':event}, False)
 
 

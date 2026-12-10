@@ -24,7 +24,7 @@ async function detail(id) {
   el('detail').replaceChildren(node('strong', `#${id} · ${phases[result.job.state]}`), ...labels.map(x => node('div',x)));
 }
 async function refresh() {
-  const {routes, counts, head, recent, transfers} = await call('/api/state');
+  const {routes, counts, head, recent, transfers, waiting} = await call('/api/state');
   el('head').textContent = head;
   el('route-list').replaceChildren(...routes.map(route => {
     const card = node('div', undefined, 'route');
@@ -33,6 +33,7 @@ async function refresh() {
       const count = counts.find(item => item.band === route.band && item.state === phase);
       return `${label} ${count?.total || 0}`;
     });
+    if (waiting?.[route.band]) countsForBand.push(`等待中 ${waiting[route.band]}`);
     card.append(node('h2', bands[route.band]), node('strong', pools[route.pool]), node('span', `第 ${route.epoch} 代`, 'pill'), node('p', countsForBand.join(' / '), 'numbers'));
     return card;
   }));
